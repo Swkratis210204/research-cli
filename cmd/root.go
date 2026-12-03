@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/spf13/cobra"
@@ -17,8 +16,8 @@ Docs & issues: https://github.com/Swkratis210204/research-cli`,
 
 // Execute is called by main.go to start the CLI
 func Execute() {
+	// cobra already prints the error to stderr
 	if err := rootCmd.Execute(); err != nil {
-		fmt.Println(err)
 		os.Exit(1)
 	}
 }
