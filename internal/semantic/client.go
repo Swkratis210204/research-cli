@@ -18,7 +18,7 @@ const baseURL = "https://api.semanticscholar.org/graph/v1"
 const APIKeyEnv = "SEMANTIC_SCHOLAR_API_KEY"
 
 // maxRetries is how many times a rate-limited (429) request is retried
-const maxRetries = 3
+const maxRetries = 5
 
 // ErrNotFound is returned when the API answers 404
 var ErrNotFound = errors.New("not found")
@@ -63,8 +63,11 @@ func getJSON(path string, out interface{}) error {
 			if s, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil && s > 0 && s <= 30 {
 				wait = time.Duration(s) * time.Second
 			}
+			fmt.Fprintf(os.Stderr, "rate limited by semantic scholar, retrying in %s (%d/%d)...\n", wait, attempt+1, maxRetries)
 			time.Sleep(wait)
-			wait *= 2
+			if wait < 8*time.Second {
+				wait *= 2
+			}
 		default:
 			return fmt.Errorf("semantic scholar returned an error (status %d), try again later", resp.StatusCode)
 		}
